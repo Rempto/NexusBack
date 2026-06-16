@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../Nexus.Application/NexusApi.Application.csproj" />
+  <Project Path="../NexusApi.Domain/NexusApi.Domain.csproj" />
+  <Project Path="../NexusApi.Infra/NexusApi.Infra.csproj" />
+  <Project Path="NexusApi.csproj" />
+</Solution>
