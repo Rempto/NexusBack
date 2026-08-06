@@ -4,10 +4,12 @@ using NexusApi.Application.Extensions;
 using NexusApi.Application.Models;
 using NexusApi.Application.Utils.Response;
 using NexusApi.Domain.DTOs;
+using NexusApi.Domain.Entities;
 using NexusApi.Infra.Data;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using static NexusApi.Domain.Entities.User;
 
 namespace NexusApi.Application.Services.User
 {
@@ -45,6 +47,31 @@ namespace NexusApi.Application.Services.User
             {
                 return ResponseFactory.CreateError(ex.Message, ex);
             }
+        }
+
+        public async Task<ResponseModel> CreateAdminAsync()
+        {
+            var user = new Domain.Entities.User
+            {
+                FirstName = "Admin",
+                LastName = "Rempto",
+                UserName = "admin@rempto.io",
+                Email = "admin@rempto.io",
+                Type = eUserType.Admin
+            };
+
+
+            var result = await _userManager.CreateAsync(
+                user,
+                "@Teste123"
+            );
+
+
+            if (!result.Succeeded)
+                return ResponseFactory.CreateError("Ocorreu um erro ao tentar criar",result.Errors);
+
+
+            return ResponseFactory.CreateOk("Admin criado");
         }
 
         public async Task<ResponseModel> EditAsync(UserManageDTO dto)

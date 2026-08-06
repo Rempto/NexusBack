@@ -166,7 +166,7 @@ namespace NexusApi.Application.Services.Project
         {
             try
             {
-                var findEntity = await _db.Projects.OrderBy(x => x.Name).ApplyFilter(model).ReturnPaginatedAsync(model);
+                var findEntity = await _db.Projects.Include(x =>x.User).OrderBy(x => x.Name).ApplyFilter(model).ReturnReducedDTO().ReturnPaginatedAsync(model);
 
                 if (findEntity == null) return ResponseFactory.CreateNotFound("Não foi possível encontrar o projeto");
 

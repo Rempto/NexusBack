@@ -1,7 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Discord;
+using Microsoft.EntityFrameworkCore;
 using NexusApi.Application.Extensions;
 using NexusApi.Application.Helpers;
 using NexusApi.Application.Models;
+using NexusApi.Application.RabbitMQ.Events;
+using NexusApi.Application.RabbitMQ.Messaging;
 using NexusApi.Application.Utils.Response;
 using NexusApi.Domain.DTOs;
 using NexusApi.Domain.Entities;
@@ -15,12 +18,14 @@ namespace NexusApi.Application.Services.Task
     public class TaskService : ITaskService
     {
         private readonly AppDbContext _db;
-        public TaskService(AppDbContext db)
+        private readonly EventPublisher _publisher;
+        public TaskService(AppDbContext db, EventPublisher publisher)
         {
             _db = db;
+            _publisher = publisher;
         }
 
-        public async Task<ResponseModel> CreateAsync(TaskManageDTO dto)
+        public async Task<ResponseModel> CreateAsync(TaskManageDTO dto, string userId)
         {
             try
             {
@@ -28,6 +33,17 @@ namespace NexusApi.Application.Services.Task
 
                 await _db.AddAsync(entity);
                 await _db.SaveChangesAsync();
+
+                var evento = new TaskCreatedEvent
+                {
+                    TaskId = entity.Id,
+                    Title = entity.Title,
+                    UserId= userId,
+                    CreatedAt = DateTime.UtcNow
+                };
+                
+                
+                await _publisher.Publish(evento);
 
                 return ResponseFactory.CreateOk("Tarefa Criada com sucesso!");
             }
@@ -132,7 +148,7 @@ namespace NexusApi.Application.Services.Task
             }
         }
 
-        public async Task<ResponseModel> UpdateStatusAsync(UpdateStatusModel model)
+        public async Task<ResponseModel> UpdateStatusAsync(UpdateStatusModel model,string userId)
         {
             try
             {
@@ -144,6 +160,16 @@ namespace NexusApi.Application.Services.Task
 
                 _db.Update(findEntity);
                 await _db.SaveChangesAsync();
+
+                var evento = new TaskCreatedEvent
+                {
+                    TaskId = findEntity.Id,
+                    Title = findEntity.Title,
+                    UserId= userId,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                await _publisher.Publish(evento);
 
 
                 return ResponseFactory.CreateOk("Status atualizado com sucesso");

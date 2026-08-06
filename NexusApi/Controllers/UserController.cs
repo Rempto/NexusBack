@@ -1,9 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using NexusApi.Application.Models;
 using NexusApi.Application.Services.Task;
 using NexusApi.Application.Services.User;
 using NexusApi.Application.Utils.Response;
 using NexusApi.Domain.DTOs;
+using NexusApi.Domain.Entities;
+using static NexusApi.Domain.Entities.User;
 
 namespace NexusApi.Controllers
 {
@@ -24,6 +28,12 @@ namespace NexusApi.Controllers
             return await _service.CreateAsync(dto).GetAsyncResult();
         }
 
+        [AllowAnonymous]
+        [HttpPost("create-admin")]
+        public async Task<IActionResult> CreateAdmin()
+        {
+          return await _service.CreateAdminAsync().GetAsyncResult();
+        }
 
         [HttpPut("edit")]
         public async Task<IActionResult> Edit(UserManageDTO dto)

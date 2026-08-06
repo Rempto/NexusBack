@@ -10,6 +10,7 @@ namespace NexusApi.Application.Services.User
     public interface IUserService
     {
         Task<ResponseModel> CreateAsync(UserManageDTO dto);
+        Task<ResponseModel> CreateAdminAsync();
         Task<ResponseModel> EditAsync(UserManageDTO dto);
         Task<ResponseModel> GetAllReducedAsync();
         Task<ResponseModel> DeleteAsync(string id);

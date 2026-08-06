@@ -1,14 +1,17 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using NexusApi.Application.Models;
 using NexusApi.Application.Services.Auth;
 using NexusApi.Application.Services.Task;
 using NexusApi.Application.Utils.Response;
 using NexusApi.Domain.DTOs;
+using System.Security.Claims;
 
 namespace NexusApi.Controllers
 {
     [ApiController]
     [Route("[controller]")]
+    [Authorize("Bearer")]
     public class TaskController : Controller
     {
         private readonly ITaskService _service;
@@ -20,7 +23,11 @@ namespace NexusApi.Controllers
         [HttpPost("create")]
         public async Task<IActionResult> Create(TaskManageDTO dto)
         {
-            return await _service.CreateAsync(dto).GetAsyncResult();
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+            return await _service.CreateAsync(dto,userId).GetAsyncResult();
         }
 
 
@@ -57,7 +64,11 @@ namespace NexusApi.Controllers
         [HttpPut("update-status")]
         public async Task<IActionResult> UpdateStatus(UpdateStatusModel model)
         {
-            return await _service.UpdateStatusAsync(model).GetAsyncResult();
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+            return await _service.UpdateStatusAsync(model, userId).GetAsyncResult();
         }
     }
 }

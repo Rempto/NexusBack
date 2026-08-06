@@ -1,8 +1,13 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using NexusApi.Application.RabbitMQ.Consumer;
+using NexusApi.Application.RabbitMQ.Messaging;
+using NexusApi.Application.RabbitMQ.Services;
+using NexusApi.Application.RabbitMQ.Services.Interfaces;
 using NexusApi.Application.Services.Auth;
 using NexusApi.Application.Services.Discord;
 using NexusApi.Application.Services.Ollama;
@@ -12,7 +17,6 @@ using NexusApi.Application.Services.User;
 using NexusApi.Domain.Entities;
 using NexusApi.Infra.Data;
 using System.Text;
-using static NexusApi.Domain.Entities.User;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,14 +39,23 @@ builder.Services.AddIdentity<User, IdentityRole>(options =>
 .AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
 
-string connection = builder.Configuration.GetConnectionString("localMySqlConnection")!;
+string connection = Environment.GetEnvironmentVariable("MYSQL_CONNECTION") ?? builder.Configuration.GetConnectionString("localMySqlConnection")!;
+Console.WriteLine($"CONNECTION STRING: {connection}");
 
-if (!builder.Environment.IsDevelopment())
-    connection = Environment.GetEnvironmentVariable("MySqlConnectionString")!;
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseMySql(connection, ServerVersion.AutoDetect(connection))
-           .EnableSensitiveDataLogging());
+if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("MYSQL_CONNECTION")))
+{
+
+    builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(connection, new MySqlServerVersion(new Version(8, 4, 0))));
+}
+else
+{
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseMySql(connection, ServerVersion.AutoDetect(connection))
+               .EnableSensitiveDataLogging());
+}
+
+
 
 
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -50,8 +63,15 @@ builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IOllamaService, OllamaService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<ITaskHandler, TaskHandler>();
 
-builder.Services.AddHostedService<DiscordBotService>();
+builder.Services.AddSingleton<RabbitMqConnection>();
+
+builder.Services.AddSingleton<EventPublisher>();
+
+builder.Services.AddHostedService<RabbitMQConsumerService>();
+
+//builder.Services.AddHostedService<DiscordBotService>();
 
 
 builder.Services.AddAuthentication(options =>
@@ -145,14 +165,17 @@ if (!app.Environment.IsDevelopment())
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseDeveloperExceptionPage();
 }
 
-app.UseHttpsRedirection(); 
+app.UseSwagger();
+app.UseSwaggerUI();
+
+
+app.UseHttpsRedirection();
 app.UseRouting();
 app.UseCors("CorsPolicy");
-app.UseAuthentication();   
+app.UseAuthentication();
 app.UseAuthorization();
 
 
@@ -160,36 +183,5 @@ app.MapControllers();
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
 
-using (var scope = app.Services.CreateScope())
-{
-    var dataContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    dataContext.Database.Migrate();
-
-    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-
-    var user = dataContext.Users.FirstOrDefault(x => x.Email == "admin@rempto.io");
-
-    if (user is null)
-    {
-        var userToCreate = new User
-        {
-            FirstName = "Admin",
-            LastName = "Rempto",
-            UserName = "admin@rempto.io",
-            Email = "admin@rempto.io",
-            Type = eUserType.Admin,
-        };
-
-        await userManager.CreateAsync(userToCreate, "@Teste123");
-
-        if (!(await roleManager.RoleExistsAsync("Admin")))
-        {
-            await roleManager.CreateAsync(new IdentityRole("Admin")); // ✅ forma correta de criar role
-        }
-
-        await userManager.AddToRoleAsync(userToCreate, "Admin");
-    }
-}
 
 app.Run();

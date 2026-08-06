@@ -9,12 +9,12 @@ namespace NexusApi.Application.Services.Task
 {
     public  interface ITaskService
     {
-        Task<ResponseModel> CreateAsync(TaskManageDTO dto);
+        Task<ResponseModel> CreateAsync(TaskManageDTO dto,string userId);
         Task<ResponseModel> EditAsync(TaskManageDTO dto);
         Task<ResponseModel> GetAllAsync();
         Task<ResponseModel> DeleteAsync(Guid id);
         Task<ResponseModel> GetOneAsync(Guid id);
         Task<ResponseModel> GetFilteredAndPaginatedAsync(TaskFilterAndPaginatedModel model);
-        Task<ResponseModel> UpdateStatusAsync(UpdateStatusModel model);
+        Task<ResponseModel> UpdateStatusAsync(UpdateStatusModel model,string userId);
     }
 }

@@ -15,26 +15,13 @@ namespace NexusApi.Infra.Data
         {
             modelBuilder.Entity<User>().Property(e => e.Id).ValueGeneratedOnAdd();
             base.OnModelCreating(modelBuilder);
-
-            //modelBuilder.Entity<Trip>()
-            //    .HasOne(t => t.TripJourneyOutward)
-            //    .WithOne(t => t.TripOutward)
-            //    .HasForeignKey<TripJourney>(tj => tj.TripOutwardId)
-            //    .OnDelete(DeleteBehavior.Cascade);
-
-            //modelBuilder.Entity<Trip>()
-            //    .HasOne(t => t.TripJourneyBack)
-            //    .WithOne(t => t.TripBack)
-            //    .HasForeignKey<TripJourney>(tj => tj.TripBackId)
-            //    .OnDelete(DeleteBehavior.Cascade);
-
         }
 
         public virtual DbSet<Project> Projects { get; set; }
         public virtual DbSet<TaskTag> TaskTags { get; set; }
         public virtual DbSet<Tag> Tags { get; set; }
         public virtual DbSet<Domain.Entities.Task> Tasks { get; set; }
-
+        public virtual DbSet<TaskLog> TaskLogs { get; set; }
 
     }
 

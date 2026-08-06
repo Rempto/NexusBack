@@ -65,7 +65,20 @@ namespace NexusApi.Domain.DTOs
         {
             Id = project.Id;
             Name = project.Name;
+            Description = project.Description;
+            Color = project.Color;
+            Status = project.Status;
+            DueDate = project.DueDate;
+            UserId = project.UserId;
+            User = project.User != null ? new UserReducedDTO(project.User) : null;
         }
         public string Name { get; set; }
+        public string? Description { get; set; }
+        public string? Color { get; set; }  // hex para identificação visual
+        public eProjectStatus Status { get; set; }
+        public DateTime? DueDate { get; set; }
+
+        public string UserId { get; set; }
+        public UserReducedDTO? User { get; set; }
     }
 }

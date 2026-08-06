@@ -275,6 +275,40 @@ namespace NexusApi.Infra.Migrations
                     b.ToTable("Tasks");
                 });
 
+            modelBuilder.Entity("NexusApi.Domain.Entities.TaskLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TaskLogs");
+                });
+
             modelBuilder.Entity("NexusApi.Domain.Entities.TaskTag", b =>
                 {
                     b.Property<Guid>("Id")
@@ -477,6 +511,17 @@ namespace NexusApi.Infra.Migrations
                         .HasForeignKey("UserId");
 
                     b.Navigation("Project");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("NexusApi.Domain.Entities.TaskLog", b =>
+                {
+                    b.HasOne("NexusApi.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });
