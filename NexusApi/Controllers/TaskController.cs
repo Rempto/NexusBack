@@ -61,7 +61,7 @@ namespace NexusApi.Controllers
             return await _service.GetFilteredAndPaginatedAsync(model).GetAsyncResult();
         }
 
-        [HttpPut("update-status")]
+        [HttpPut("git update-status")]
         public async Task<IActionResult> UpdateStatus(UpdateStatusModel model)
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
